@@ -1,59 +1,67 @@
-﻿
-*   Title: `# Model Loading`
-*   Project: `Forsaken Apex`
-*   Content Requirements:
-    *   Explain checkpoint files in the `/models` directory.
-    *   Highlight the key file: `restoration_best.pt`.
-    *   Detail the structure of `restoration_best.pt`: contains a `'model'` key which holds the `state_dict`.
-    *   Provide the loading code snippet:
-        ```python
-        net = RestorationNet(scale=2).to(device)
-        ckpt = torch.load(path, map_location=device)
-        net.load_state_dict(ckpt['model'])
-        net.eval()
-        ```
-    *   List all available model files and their purposes.
+﻿# Inference Guide
 
-    *   Title: `# Model Loading`
-    *   Introduction: Briefly explain what model loading is in the context of the project.
-    *   Directory Structure: Mention the `/models` directory.
-    *   The Main Checkpoint: Section for `restoration_best.pt`.
-    *   Implementation/Usage: The code block.
-    *   Model Inventory: A table or list of files.
+## Running Inference
 
-    *   *Title:* `# Model Loading`
+```bash
+python run.py <input-dir> <output-dir>
+```
 
-    *   *Intro:* This page describes how to access and load pre-trained weights for the Forsaken Apex project.
+| Argument | Description |
+|---|---|
+| `<input-dir>` | Directory containing `.npy` degraded images |
+| `<output-dir>` | Directory where restored images are saved |
 
-    *   *Directory:* All pre-trained weights are stored in the `/models` directory of the repository.
+## Inference Pipeline
 
-    *   *Key File Detail:*
-        *   Filename: `restoration_best.pt`
-        *   Description: This is the optimal checkpoint obtained during training.
-        *   Internal Structure: It is a dictionary-based checkpoint. To access the weights, you must use the `'model'` key to retrieve the `state_dict`.
+```mermaid
+flowchart TD
+    A["Input Directory\n(.npy files)"] --> B["Load & Preprocess\n Normalize to [0,1]"]
+    B --> C["RestorationNet\nForward Pass"]
+    C --> D["NaN/Inf Detection\n Warning if found"]
+    D --> E["Clamp to [0, 1]"]
+    E --> F["Save .npy\n(float32)"]
+    E --> G["Save .png\n(uint8 visualization)"]
+```
 
-    *   *Code Snippet:*
-        ```python
-        import torch
-        from models.network import RestorationNet # Assuming this path
+## Input Format
 
-        # Configuration
-        device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-        path = 'models/restoration_best.pt'
+- **Format**: `.npy` files (NumPy arrays)
+- **Channels**: Grayscale (single channel)
+- **Values**: Float `[0, 1]` or uint8 `[0, 255]` (auto-detected)
+- **Shape**: `(H, W)` or `(H, W, 1)`
 
-        # Loading Procedure
-        net = RestorationNet(scale=2).to(device)
-        ckpt = torch.load(path, map_location=device)
-        net.load_state_dict(ckpt['model'])
-        net.eval()
-        ```
+## Output Format
 
-    *   *Model Inventory (I'll need to invent some plausible names for the "list all available files" part since the user didn't specify the other files, but I will include the one mentioned):*
-        *   `restoration_best.pt`: Best performing model for production/inference.
-        *   `restoration_epoch_100.pt`: Checkpoint from epoch 100 (for debugging/training monitoring).
-        *   `restoration_last.pt`: The most recent checkpoint from the last training run.
+For each input file, two outputs are saved:
 
-    *   Use Markdown headers (`#`, `##`).
-    *   Use code blocks (````python ... ````).
-    *   Use bold text for emphasis.
-    *   Use a table for the file list for better readability.
+| File | Format | Description |
+|---|---|---|
+| `*.npy` | Float32 | Raw restored data, values in [0, 1] |
+| `*.png` | uint8 | Visual representation |
+
+Output shape is `(2H, 2W)` due to 2x upscaling.
+
+## Model Loading
+
+```python
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+net = RestorationNet(scale=2).to(device)
+ckpt = torch.load("models/restoration_best.pt", map_location=device)
+net.load_state_dict(ckpt["model"])
+net.eval()
+```
+
+See [Model Loading](loading_models.md) for details.
+
+## Requirements
+
+- Python 3.8+
+- PyTorch with CUDA GPU
+- **No internet required** at inference time
+
+## Navigation
+
+- [Home](Home.md)
+- [Model Loading](loading_models.md)
+- [Architecture Overview](overview.md)
+- [Development Setup](environment_setup.md)

@@ -1,59 +1,53 @@
-﻿
-*   Title: `# Model Files`
-*   Project Name: `Forsaken Apex`
-*   Directory: `/models`
-*   Content Summary: 22 checkpoint files, ~69MB each, total ~1.5GB.
-*   Specific Files:
-    *   `restoration_best.pt`: Main checkpoint for inference, contains `state_dict`.
-    *   `final_model_weights_only.pt`: Weights only, no optimizer state.
-    *   `base_restoration_best.pt`: The base model.
-    *   `epoch_001.pt` through `epoch_020.pt`: Epoch-specific checkpoints.
-*   Format: Markdown wiki page.
+﻿# Model Files
 
-    *   A good wiki page needs structure:
-        *   Introduction/Overview.
-        *   Directory Structure/Summary.
-        *   File Descriptions (Detailed).
-        *   Usage/Technical Notes (Inference vs. Training).
-        *   Storage Information.
+## Directory Overview
 
-    *   *Title:* `# Model Files`
+All pre-trained checkpoints are stored in the `/models` directory.
 
-    *   *Introduction:* Mention that this page documents the model assets for the Forsaken Apex project.
+| Property | Value |
+|---|---|
+| Total Files | 22 |
+| Average Size | ~69 MB |
+| Total Size | ~1.5 GB |
 
-    *   *Directory Overview:*
-        *   Path: `/models`
-        *   Total Files: 22
-        *   Average Size: ~69MB per file
-        *   Total Size: ~1.5GB
+## Checkpoint Inventory
 
-    *   *File Breakdown (using a table or list for clarity):*
+| File | Description | Use Case |
+|---|---|---|
+| `restoration_best.pt` | **Primary inference checkpoint**. Contains `state_dict` under `model` key. | Inference / Deployment |
+| `final_model_weights_only.pt` | Weights only, no optimizer state. Smaller footprint. | Lightweight deployment |
+| `base_restoration_best.pt` | Base model before fine-tuning. | Reference / Ablation |
+| `epoch_001.pt` – `epoch_020.pt` | Periodic training snapshots. | Training monitoring / Resuming |
 
-        | Filename | Description | Type |
-        | :--- | :--- | :--- |
-        | `restoration_best.pt` | **Primary Inference Checkpoint**. Contains the full `state_dict`. | Full Checkpoint |
-        | `final_model_weights_only.pt` | Weights only; excludes optimizer state to save space. | Weights Only |
-        | `base_restoration_best.pt` | The foundational base model. | Base Model |
-        | `epoch_001.pt` - `epoch_020.pt` | Periodic snapshots taken during the training process. | Epoch Checkpoints |
+## Loading the Primary Checkpoint
 
-    *   *Detailed Descriptions:*
-        *   *restoration_best.pt:* Emphasize this is what users/developers should use for inference.
-        *   *final_model_weights_only.pt:* Explain *why* it exists (smaller footprint, no optimizer).
-        *   *Epoch files:* Explain their purpose (resuming training, monitoring progress).
+```python
+import torch
+from run import RestorationNet
 
-    *   *Usage Notes:*
-        *   How to load `restoration_best.pt`.
-        *   Note on the difference between weights-only and full checkpoints.
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+net = RestorationNet(scale=2).to(device)
 
-    *   Check against requirements:
-        *   Title correct? Yes.
-        *   Project name included? Yes.
-        *   22 files/69MB/1.5GB mentioned? Yes.
-        *   `restoration_best.pt` (inference/state_dict) mentioned? Yes.
-        *   `final_model_weights_only.pt` (weights only) mentioned? Yes.
-        *   `base_restoration_best.pt` mentioned? Yes.
-        *   `epoch_001` to `epoch_020` mentioned? Yes.
+ckpt = torch.load("models/restoration_best.pt", map_location=device)
+net.load_state_dict(ckpt["model"])
+net.eval()
+```
 
-    *   Use bolding for emphasis.
-    *   Use code blocks for file names.
-    *   Use a table for the file list to make it "wiki-style" and professional.
+## Checkpoint Structure
+
+```python
+{
+    "model": { ... },       # state_dict (model weights)
+    "optimizer": { ... },   # optimizer state (training only)
+    "epoch": int,           # training epoch
+    "loss": float,          # training loss at save time
+}
+```
+
+> **Note**: For inference, only the `model` key is needed. The optimizer and epoch data are only useful for resuming training.
+
+## Navigation
+
+- [Home](Home.md)
+- [Model Loading](loading_models.md)
+- [Development Setup](environment_setup.md)

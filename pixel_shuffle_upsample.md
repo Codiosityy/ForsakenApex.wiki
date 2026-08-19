@@ -1,50 +1,69 @@
-﻿
-*   Role: Technical Writer.
-*   Task: Generate a Markdown wiki page.
-*   Title: `# PixelShuffleUpsample Module`.
-*   Project Context: `Forsaken Apex`.
-*   Core Content:
-    *   Functionality: Handles arbitrary scale factors by iterating divide-by-2.
-    *   Specific implementation for `scale=2`: `Conv2d(nf, nf*4, 3, 1, 1)` $\rightarrow$ `PixelShuffle(2)` $\rightarrow$ `LeakyReLU(0.2)`.
-    *   Mathematical/Structural logic: `PixelShuffle` rearranges $(C \cdot r^2, H, W)$ to $(C, H \cdot r, W \cdot r)$.
-    *   Edge case: If `scale=1`, uses `Identity`.
+﻿# PixelShuffleUpsample Module
 
-    *   Title (H1).
-    *   Overview/Description.
-    *   Mathematical Formulation/Mechanism.
-    *   Implementation Details (Algorithmic logic).
-    *   Detailed Architecture (for scale=2).
-    *   Edge Cases.
-    *   Code Example (optional but highly recommended for a technical wiki).
+The PixelShuffleUpsample performs spatial upscaling using sub-pixel convolution. Unlike standard interpolation (bilinear, bicubic), this *learns* the upscaling parameters, producing sharper results.
 
-    *   *Title:* `# PixelShuffleUpsample Module`
+## PixelShuffle Mechanism
 
-    *   *Overview:* This module is part of the `Forsaken Apex` architecture. It's designed for spatial upsampling using the sub-pixel convolution method (PixelShuffle). Unlike standard interpolation, this learns the upscaling parameters.
+```mermaid
+flowchart LR
+    A["Conv2d\n(nf → nf×4)\n64 → 256 channels"] --> B["PixelShuffle(2)\nRearrange pixels"]
+    B --> C["LeakyReLU(0.2)"]
+    C --> D["Output\n(64 channels, 2H×2W)"]
+```
 
-    *   *Mechanism (The math):* I need to explain the reshaping.
-        Input shape: $(C \cdot r^2, H, W)$
-        Output shape: $(C, H \cdot r, W \cdot r)$
-        Where $r$ is the upscale factor.
+## How PixelShuffle Works
 
-    *   *Scaling Logic:* The user specified "handles arbitrary scale factors by iterating divide-by-2". This means if the user wants scale=4, the module applies the scale=2 block twice.
-        *   Scale 1: Identity.
-        *   Scale 2: Conv $\rightarrow$ Shuffle $\rightarrow$ LeakyReLU.
-        *   Scale 4: (Conv $\rightarrow$ Shuffle $\rightarrow$ LeakyReLU) $\times 2$.
+The key insight: a convolution with `r²` output channels can be rearranged into an `r×` spatial upsampling.
 
-    *   *Architecture (Scale 2 detail):*
-        1.  `Conv2d`: `in_channels=nf`, `out_channels=nf * 4`, `kernel_size=3`, `stride=1`, `padding=1`.
-        2.  `PixelShuffle`: `upscale_factor=2`.
-        3.  `LeakyReLU`: `negative_slope=0.2`.
+For scale=2 (r=2):
 
-    *   *Tone:* Formal, precise, technical.
-    *   *Formatting:* Use LaTeX for math, code blocks for logic, and bold text for emphasis.
+```
+Input:  (B, 64, H, W)
+Conv:   (B, 256, H, W)     # 64 × 2² = 256 channels
+Reshape: (B, 64, 2, 2, H, W)  # group into 2×2 blocks
+Output: (B, 64, 2H, 2W)    # pixels rearranged spatially
+```
 
-    *   *Correction:* I should clarify that $nf$ represents the number of input feature channels.
-    *   *Addition:* A "Complexity/Note" section adds value to a wiki.
+## Scale Factor Handling
 
-    *   Title: `# PixelShuffleUpsample Module`
-    *   Intro: Part of Forsaken Apex.
-    *   Mathematical Logic: The tensor reshaping.
-    *   Scaling Strategy: Recursive/Iterative approach.
-    *   Layer Breakdown: The specific $2\times$ block.
-    *   Implementation Summary table.
+The module supports arbitrary scale factors by iterating divide-by-2:
+
+| Scale | Layers | Total Upsampling |
+|---|---|---|
+| 1 | Identity (no-op) | 1× |
+| 2 | Conv → PixelShuffle(2) → LeakyReLU | 2× |
+| 4 | (Conv → PixelShuffle(2) → LeakyReLU) × 2 | 4× |
+
+## Implementation
+
+```python
+class PixelShuffleUpsample(nn.Module):
+    def __init__(self, nf, scale):
+        super().__init__()
+        layers, s = [], scale
+        while s > 1:
+            layers += [
+                nn.Conv2d(nf, nf * 4, 3, 1, 1),
+                nn.PixelShuffle(2),
+                nn.LeakyReLU(0.2, inplace=True)
+            ]
+            s //= 2
+        self.net = nn.Sequential(*layers) if layers else nn.Identity()
+
+    def forward(self, x):
+        return self.net(x)
+```
+
+## Why Not Bicubic?
+
+| Method | Learned | Sharpness | Artifacts |
+|---|---|---|---|
+| Bicubic | No | Low | Blurry |
+| Deconv | Yes | Medium | Checkerboard |
+| **PixelShuffle** | **Yes** | **High** | **Minimal** |
+
+## Navigation
+
+- [Home](Home.md)
+- [Architecture Overview](overview.md)
+- [RestorationNet](restoration_net.md)

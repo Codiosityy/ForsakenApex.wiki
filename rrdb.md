@@ -1,44 +1,57 @@
-﻿
-*   Role: Technical Writer.
-*   Format: Markdown wiki page.
-*   Title: `# RRDB (Residual in Residual Dense Block)`.
-*   Project Context: `Forsaken Apex`.
-*   Key Technical Content:
-    *   Structure: Stacks 3 `DenseBlocks` using `nn.Sequential`.
-    *   Mechanism: Outer residual connection with 0.2 scaling.
-    *   Forward Pass logic: `return x + 0.2 * blocks(x)`.
-    *   Purpose/Benefit: Creates a deep residual learning framework that prevents training instability.
+﻿# RRDB (Residual in Residual Dense Block)
 
-    *   Standard wiki structure: Title, Overview, Architecture, Implementation Details (Math/Code logic), and Benefits/Conclusion.
+The RRDB stacks 3 [DenseBlock](dense_block.md) modules with an outer residual connection. This "residual in residual" design enables very deep networks while maintaining training stability.
 
-    *   *Header:* `# RRDB (Residual in Residual Dense Block)`
-    *   *Project Context:* Mention it's part of the `Forsaken Apex` architecture.
+## RRDB Structure
 
-    *   *Overview:* Define what RRDB is. It's a sophisticated block used in super-resolution or deep feature extraction tasks to allow for very deep networks without vanishing gradients.
+```mermaid
+flowchart LR
+    X["Input x"] --> DB1["DenseBlock 1"]
+    DB1 --> DB2["DenseBlock 2"]
+    DB2 --> DB3["DenseBlock 3"]
+    DB3 --> SCALE["× 0.2"]
+    X --> ADD["Add"]
+    SCALE --> ADD
+    ADD --> OUT["Output"]
+```
 
-    *   *Architecture:*
-        *   Internal component: `DenseBlock`.
-        *   Stacking method: `nn.Sequential` (PyTorch context implied).
-        *   Number of blocks: 3.
-        *   Residual type: "Residual in Residual" (meaning a residual connection wraps around a set of residual blocks).
+## Forward Pass
 
-    *   *Mathematical/Logic Detail:*
-        *   Input: $x$
-        *   Transformation: $F(x) = \text{DenseBlock}_3(\text{DenseBlock}_2(\text{DenseBlock}_1(x)))$
-        *   Output: $y = x + 0.2 \cdot F(x)$
-        *   Highlight the $0.2$ scaling factor.
+```python
+class RRDB(nn.Module):
+    def __init__(self, nf=64, gc=32):
+        super().__init__()
+        self.blocks = nn.Sequential(
+            DenseBlock(nf, gc),
+            DenseBlock(nf, gc),
+            DenseBlock(nf, gc)
+        )
 
-    *   *Benefits:*
-        *   Deep residual learning framework.
-        *   Prevents training instability (gradient vanishing/exploding).
-        *   Allows for higher capacity without losing signal integrity.
+    def forward(self, x):
+        return x + 0.2 * self.blocks(x)
+```
 
-    *   *Tone Check:* Professional, technical, concise, and clear.
-    *   *Formatting:* Use bolding, LaTeX for math, and code blocks for clarity.
+## How It Works
 
-    *   *Title:* `# RRDB (Residual in Residual Dense Block)`
-    *   *Introduction:* Part of the `Forsaken Apex` model architecture.
-    *   *Structure Section:* Explain the 3-block stack.
-    *   *The Residual Mechanism:* Explain the $0.2$ scaling.
-    *   *Implementation:* Show the pseudo-code/logic.
-    *   *Conclusion:* Why we use it.
+1. Input `x` passes through 3 sequential DenseBlocks
+2. The combined output is scaled by **0.2**
+3. The original input is added back (global residual)
+
+This creates two levels of residual connections:
+- **Inner**: Each DenseBlock has `x + 0.2 × x5`
+- **Outer**: The RRDB has `x + 0.2 × blocks(x)`
+
+## Why Residual Scaling Matters
+
+Without the 0.2 scaling, the gradients from the residual connection would dominate the dense block gradients during backpropagation, causing training instability. The scaling factor ensures the network learns *incremental refinements* rather than trying to reconstruct the full signal from scratch.
+
+## Parameter Count
+
+~441K per RRDB block (3 × ~147K per DenseBlock).
+
+## Navigation
+
+- [Home](Home.md)
+- [Architecture Overview](overview.md)
+- [DenseBlock Module](dense_block.md)
+- [RestorationNet](restoration_net.md)

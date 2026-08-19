@@ -1,59 +1,59 @@
-﻿
-*   Title: `# Training Configuration`
-*   Project: `Forsaken Apex`
-*   Format: Markdown Wiki Page
-*   Content: Hyperparameters in a table + detailed explanations for each.
-*   Hyperparameters to include:
-    *   Loss Weights: $L1=1.0$, $SSIM=0.5$, $LPIPS=0.1$
-    *   Optimizer: AdamW, $lr=2e-4$, $\beta_1=0.9, \beta_2=0.999$, $wd=1e-4$
-    *   Scheduler: CosineAnnealingLR, $T_{max}=50$ epochs
-    *   Batch Size: 8
-    *   Mixed Precision: True
-    *   Seed: 42
+﻿# Training Configuration
 
-    *   *Loss Weights:* This looks like a perceptual/image reconstruction task (likely GAN or Diffusion-based based on LPIPS/SSIM).
-        *   $L1$: Pixel-wise reconstruction. High weight (1.0) ensures color/intensity accuracy.
-        *   $SSIM$: Structural Similarity. Medium weight (0.5) ensures textures and structures are preserved.
-        *   $LPIPS$: Perceptual loss. Low weight (0.1) to guide high-level semantic realism without causing artifacts.
-    *   *Optimizer (AdamW):* Standard for modern deep learning. Decoupled weight decay is better for regularization.
-        *   $lr=2e-4$: Stable learning rate for Transformers/CNNs.
-        *   $\beta$s: Standard defaults for stability.
-        *   $wd=1e-4$: Prevents overfitting via weight decay.
-    *   *Scheduler (CosineAnnealingLR):* Helps the model converge smoothly by slowly decreasing the LR, avoiding getting stuck in local minima at the end.
-    *   *Batch Size (8):* Likely constrained by VRAM (GPU memory) given the complexity of the model.
-    *   *Mixed Precision (True):* Uses FP16/BF16 to speed up training and save memory.
-    *   *Seed (42):* Reproducibility.
+## Hyperparameters
 
-    *   Header: `# Training Configuration`
-    *   Intro: Brief context about the Forsaken Apex training setup.
-    *   Table: Columns: `Hyperparameter`, `Value`, `Category`.
-    *   Detailed Sections:
-        *   Loss Function Configuration
-        *   Optimization Strategy
-        *   Training Schedule & Hardware Settings
+| Parameter | Value | Description |
+|---|---|---|
+| Optimizer | AdamW | Decoupled weight decay |
+| Learning Rate | 2 × 10⁻⁴ | Initial LR |
+| Betas (β₁, β₂) | 0.9, 0.999 | Momentum parameters |
+| Weight Decay | 1 × 10⁻⁴ | L2 regularization |
+| Scheduler | CosineAnnealingLR | LR decay over training |
+| Batch Size | 8 | Per GPU |
+| Mixed Precision | AMP (FP16) | Enabled with GradScaler |
+| Seed | 42 | Reproducibility |
 
-    *   *Table:*
-        | Hyperparameter | Value | Category |
-        | :--- | :--- | :--- |
-        | $L1$ Loss Weight | 1.0 | Loss Function |
-        | SSIM Weight | 0.5 | Loss Function |
-        | LPIPS Weight | 0.1 | Loss Function |
-        | Optimizer | AdamW | Optimizer |
-        | Learning Rate | $2 \times 10^{-4}$ | Optimizer |
-        | Betas ($\beta_1, \beta_2$) | 0.9, 0.999 | Optimizer |
-        | Weight Decay | $1 \times 10^{-4}$ | Optimizer |
-        | Scheduler | CosineAnnealingLR | Scheduler |
-        | $T_{max}$ | 50 Epochs | Scheduler |
-        | Batch Size | 8 | Training |
-        | Mixed Precision | Enabled (True) | Training |
-        | Random Seed | 42 | Reproducibility |
+## Loss Function
 
-    *   *Refining Explanations:* Make them sound professional and technical.
-        *   *Loss:* "Balancing pixel-level fidelity with perceptual realism."
-        *   *Optimizer:* "AdamW provides decoupled weight decay, crucial for preventing weight explosion in deep architectures."
-        *   *Scheduler:* "The cosine decay allows for a smooth descent toward the global minimum."
-        *   *Mixed Precision:* "Optimizes throughput via FP16 arithmetic."
+The composite loss balances pixel fidelity, structural similarity, and perceptual quality:
 
-    *   Check against all prompt requirements.
-    *   Check Markdown syntax.
-    *   Ensure "Forsaken Apex" is mentioned.
+```mermaid
+flowchart LR
+    P["Predicted"] --> L1["L1 Loss\n(w=1.0)"]
+    G["Ground Truth"] --> L1
+    P --> SS["SSIM Loss\n(w=0.5)"]
+    G --> SS
+    P --> LP["LPIPS Loss\n(w=0.1)"]
+    G --> LP
+    L1 --> TOTAL["Total Loss"]
+    SS --> TOTAL
+    LP --> TOTAL
+```
+
+| Loss | Weight | What It Measures |
+|---|---|---|
+| L1 (Charbonnier) | 1.0 | Pixel-level reconstruction error |
+| SSIM | 0.5 | Structural and textural similarity |
+| LPIPS | 0.1 | Perceptual quality (VGG features) |
+
+## Training Strategy
+
+1. **Base Training** — 100 epochs with the composite loss
+2. **Refinement** — Fine-tune with adjusted loss weights for sharpness
+3. **Final Checkpoint** — Best model selected by validation PSNR
+
+## Reproducibility
+
+All random seeds are fixed:
+```python
+torch.manual_seed(42)
+random.seed(42)
+np.random.seed(42)
+```
+
+## Navigation
+
+- [Home](Home.md)
+- [Data Handling](data_handling.md)
+- [Evaluation Metrics](metrics.md)
+- [Development Setup](environment_setup.md)

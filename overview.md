@@ -1,62 +1,44 @@
-﻿
-*   Title: `# Inference Guide`
-*   Project: `Forsaken Apex`
-*   Command: `python run.py <input-dir> <output-dir>`
-*   Input format: `.npy` files containing grayscale images.
-*   Output format: `.npy` + `.png` files.
-*   Model Details:
-    *   Checkpoint: `restoration_best.pt`
-    *   Architecture: `RestorationNet`
-    *   Method: Bicubic residual learning.
-*   Processing logic:
-    *   Handles NaN/Inf detection (with warnings).
-    *   Clips output to range $[0, 1]$.
-*   Requirements: PyTorch, CUDA GPU.
-*   Environment: Works offline (no internet required).
-*   Format: Markdown wiki page.
+﻿# Architecture Overview
 
-    A good technical wiki page should have:
-    *   Title
-    *   Overview/Introduction
-    *   Prerequisites/Requirements
-    *   Usage/Command Syntax
-    *   Input/Output Specifications
-    *   Technical Details (Model/Process)
-    *   Troubleshooting/Notes
+RestorationNet is an RRDB-based neural network for single-image restoration. It takes a degraded grayscale image, extracts features through 8 residual-in-residual dense blocks, upsamples by 2x using sub-pixel convolution, and learns a residual on top of bicubic interpolation.
 
-    *   *Title:* `# Inference Guide`
+## Data Flow
 
-    *   *Introduction:* Briefly describe what this guide is for. "This guide provides instructions on how to perform inference using the Forsaken Apex restoration model."
+```mermaid
+flowchart LR
+    A["LR Input\n(1×H×W)"] --> B["Head Conv\n(1→64)"]
+    B --> C["8× RRDB\nBlocks"]
+    C --> D["Body Tail\nConv + Skip"]
+    D --> E["PixelShuffle\n2x Upsample"]
+    E --> F["HR Conv\n+ LeakyReLU"]
+    F --> G["Out Conv\n(64→1)"]
+    G --> H["Add Bicubic\nResidual"]
+    H --> I["Clamp [0,1]\nOutput"]
+```
 
-    *   *Prerequisites:*
-        *   PyTorch installed.
-        *   CUDA-enabled GPU (crucial for performance/requirement).
-        *   Mention it works offline.
+## Key Components
 
-    *   *Usage:*
-        *   Show the command: `python run.py <input-dir> <output-dir>`
-        *   Explain the placeholders.
+| Module | Purpose | Parameters |
+|---|---|---|
+| [DenseBlock](dense_block.md) | Dense feature extraction with 5 conv layers | ~147K per block |
+| [RRDB](rrdb.md) | 3 DenseBlocks with outer residual scaling | ~441K per block |
+| [PixelShuffleUpsample](pixel_shuffle_upsample.md) | 2x spatial upsampling via sub-pixel convolution | ~52K |
+| [RestorationNet](restoration_net.md) | Full network combining all components | 5.997M total |
 
-    *   *Input/Output:*
-        *   Input: Folder containing `.npy` files (grayscale).
-        *   Output: Folder where `.npy` and `.png` files will be saved.
+## Design Principles
 
-    *   *Technical Implementation (The "Under the Hood" part):*
-        *   Model: `RestorationNet`.
-        *   Checkpoint: `restoration_best.pt`.
-        *   Core logic: Bicubic residual learning.
-        *   Data integrity: NaN/Inf detection + warnings.
-        *   Post-processing: Clipping to $[0, 1]$.
+1. **Bicubic Residual Learning** — The model predicts the *difference* between bicubic interpolation and the ground truth, not the full image. This simplifies the learning task.
 
-    *   *Refining the "Technical Details" section:* Use a list for readability.
+2. **Dense Connectivity** — Each DenseBlock concatenates all intermediate features, promoting feature reuse and reducing vanishing gradients.
 
-    *   Use code blocks for commands.
-    *   Use bold text for file names and parameters.
-    *   Use LaTeX-style notation or simple text for ranges (e.g., `[0, 1]`).
+3. **Residual Scaling** — Both DenseBlock (0.2) and RRDB (0.2) use residual scaling to prevent training instability at depth.
 
-    *   *Title correct?* Yes.
-    *   *Command correct?* Yes.
-    *   *Input/Output correct?* Yes.
-    *   *Model/Method/Checkpoint included?* Yes.
-    *   *NaN/Inf/Clipping included?* Yes.
-    *   *Requirements (PyTorch/CUDA/Offline) included?* Yes.
+4. **Global Skip Connection** — The body tail output adds back the head features, preserving low-frequency information.
+
+## Navigation
+
+- [Home](Home.md)
+- [RestorationNet Model](restoration_net.md)
+- [DenseBlock Module](dense_block.md)
+- [RRDB Module](rrdb.md)
+- [PixelShuffleUpsample](pixel_shuffle_upsample.md)

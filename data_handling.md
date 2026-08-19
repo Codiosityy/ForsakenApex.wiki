@@ -1,40 +1,53 @@
-﻿
-*   Title: `# Data Handling`
-*   Project Name: `Forsaken Apex`
-*   Content requirements:
-    *   Data Composition: 50% real pairs from SEM (Scanning Electron Microscope) images, 50% synthetic degradation (using speckle noise and Gaussian readout noise to simulate low-quality inputs).
-    *   Data Augmentation Strategies.
-    *   Input Preprocessing: Normalization to [0,1] range.
-    *   Data Loading/Batching: How training data is loaded and batched.
-*   Format: Markdown wiki page.
+﻿# Data Handling
 
-    *   A wiki page should be professional, structured, and easy to navigate.
-    *   Sections: Overview, Data Composition, Preprocessing, Augmentation, and Data Pipeline.
+## Data Composition
 
-        *   Heading: `# Data Handling`
-        *   Sub-heading or intro: Brief overview of the data strategy for the Forsaken Apex project.
+The training dataset uses a hybrid approach: 50% real paired data and 50% synthetically degraded data.
 
-        *   Need to explain the 50/50 split.
-        *   *Real Data:* SEM images (high resolution/ground truth).
-        *   *Synthetic Data:* Purpose is to simulate low-quality inputs.
-        *   *Degradation methods:* Speckle noise (multiplicative) and Gaussian readout noise (additive).
+```mermaid
+flowchart TD
+    A["Training Dataset"] --> B["50% Real Pairs"]
+    A --> C["50% Synthetic"]
+    B --> D["SEM Images\n(Low + High Quality)"]
+    C --> E["Apply Degradation"]
+    E --> F["Speckle Noise"]
+    E --> G["Gaussian Readout Noise"]
+    F --> H["Synthetic\nLow Quality"]
+    G --> H
+    D --> I["Combined Dataset"]
+    H --> I
+    I --> J["DataLoader\n(batch_size=8)"]
+```
 
-        *   Mention the specific range: $[0, 1]$.
-        *   Explain *why* (stability, convergence).
+## Real Data
 
-        *   This is a common section in ML docs.
-        *   Possible strategies: Rotations, flips, crops, etc. (I'll add standard ones to make it look realistic).
+Real paired images come from SEM (Scanning Electron Microscope) captures:
+- **Input**: Degraded/noisy SEM image
+- **Target**: Clean/high-quality SEM image
+- Provides physically accurate degradation patterns
 
-        *   Describe the mechanism (likely PyTorch/TensorFlow style).
-        *   Mentioning `DataLoader`, shuffling, batch size, and multi-threading (workers).
+## Synthetic Degradation
 
-    *   *Drafting Section 1:* "The dataset for Forsaken Apex is a hybrid composition designed to balance physical accuracy with robustness to sensor artifacts."
-    *   *Drafting Section 2:* "50% SEM pairs. 50% Synthetic. Synthetic uses Speckle (simulates granular texture) and Gaussian (simulates electronic noise)."
-    *   *Drafting Section 3:* "Normalization: All pixel values $x \in [0, 255]$ are mapped to $x' \in [0, 1]$."
-    *   *Drafting Section 4:* "Augmentation: Random horizontal/vertical flips, 90-degree rotations, and random cropping."
-    *   *Drafting Section 5:* "Loading: Batching via `DataLoader`. Shuffling enabled for training."
+Synthetic data simulates real-world noise patterns:
 
-    *   Use `#`, `##`, `###` for hierarchy.
-    *   Use `>` for callouts/notes.
-    *   Use code blocks or LaTeX for mathematical notation (e.g., $[0, 1]$).
-    *   Use bullet points for readability.
+| Noise Type | Model | Purpose |
+|---|---|---|
+| Speckle | Multiplicative: `I' = I + I × n` | Simulates granular texture noise |
+| Gaussian Readout | Additive: `I' = I + n` | Simulates electronic sensor noise |
+
+## Preprocessing
+
+All images are normalized to `[0, 1]` range:
+
+```python
+# If values are in [0, 255]
+if arr.max() > 2.0:
+    arr = arr / 255.0
+arr = arr.astype(np.float32)
+```
+
+## Navigation
+
+- [Home](Home.md)
+- [Training Configuration](configuration.md)
+- [Development Setup](environment_setup.md)

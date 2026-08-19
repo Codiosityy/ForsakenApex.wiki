@@ -48,6 +48,6 @@ arr = arr.astype(np.float32)
 
 ## Navigation
 
-- [Home](Home.md)
-- [Training Configuration](configuration.md)
-- [Development Setup](environment_setup.md)
+- [Home](Home)
+- [Training Configuration](configuration)
+- [Development Setup](environment_setup)

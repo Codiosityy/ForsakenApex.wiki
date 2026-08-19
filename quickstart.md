@@ -40,8 +40,8 @@ python run.py <input-dir> <output-dir>
 
 | Section | Pages |
 |---|---|
-| **Architecture** | [Overview](overview.md) · [RestorationNet](restoration_net.md) · [DenseBlock](dense_block.md) · [RRDB](rrdb.md) · [PixelShuffle](pixel_shuffle_upsample.md) |
-| **Training** | [Configuration](configuration.md) · [Data Handling](data_handling.md) |
-| **Inference** | [Guide](loading_models.md) |
-| **Evaluation** | [Metrics](metrics.md) · [Results](results.md) |
-| **Reference** | [Model Files](available_models.md) · [Dev Setup](environment_setup.md) |
+| **Architecture** | [Overview](overview) · [RestorationNet](restoration_net) · [DenseBlock](dense_block) · [RRDB](rrdb) · [PixelShuffle](pixel_shuffle_upsample) |
+| **Training** | [Configuration](configuration) · [Data Handling](data_handling) |
+| **Inference** | [Guide](loading_models) |
+| **Evaluation** | [Metrics](metrics) · [Results](results) |
+| **Reference** | [Model Files](available_models) · [Dev Setup](environment_setup) |

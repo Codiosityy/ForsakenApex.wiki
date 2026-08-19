@@ -47,6 +47,6 @@ Measures edge clarity and detail preservation using gradient magnitude.
 
 ## Navigation
 
-- [Home](Home.md)
-- [Performance Results](results.md)
-- [Training Configuration](configuration.md)
+- [Home](Home)
+- [Performance Results](results)
+- [Training Configuration](configuration)

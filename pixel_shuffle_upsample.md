@@ -64,6 +64,6 @@ class PixelShuffleUpsample(nn.Module):
 
 ## Navigation
 
-- [Home](Home.md)
-- [Architecture Overview](overview.md)
-- [RestorationNet](restoration_net.md)
+- [Home](Home)
+- [Architecture Overview](overview)
+- [RestorationNet](restoration_net)

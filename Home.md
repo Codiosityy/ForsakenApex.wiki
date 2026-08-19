@@ -6,31 +6,31 @@ RRDB-based single-image restoration network (5.997M parameters) that upscales an
 
 ## Quick Links
 
-- [Quick Start Guide](quickstart.md) — Installation and usage
-- [Development Setup](environment_setup.md) — Dependencies and workflow
+- [Quick Start Guide](quickstart) — Installation and usage
+- [Development Setup](environment_setup) — Dependencies and workflow
 
 ## Architecture
 
-- [Architecture Overview](overview.md) — System design and data flow
-- [RestorationNet Model](restoration_net.md) — Main model (8 RRDB blocks, bicubic residual)
-- [DenseBlock Module](dense_block.md) — Dense connectivity block
-- [RRDB Module](rrdb.md) — Residual in Residual Dense Block
-- [PixelShuffleUpsample](pixel_shuffle_upsample.md) — Sub-pixel convolution upscaling
+- [Architecture Overview](overview) — System design and data flow
+- [RestorationNet Model](restoration_net) — Main model (8 RRDB blocks, bicubic residual)
+- [DenseBlock Module](dense_block) — Dense connectivity block
+- [RRDB Module](rrdb) — Residual in Residual Dense Block
+- [PixelShuffleUpsample](pixel_shuffle_upsample) — Sub-pixel convolution upscaling
 
 ## Training
 
-- [Training Overview](configuration.md) — Hyperparameters and strategy
-- [Data Handling](data_handling.md) — Real + synthetic data pipeline
+- [Training Overview](configuration) — Hyperparameters and strategy
+- [Data Handling](data_handling) — Real + synthetic data pipeline
 
 ## Inference
 
-- [Inference Guide](loading_models.md) — Running the model
+- [Inference Guide](loading_models) — Running the model
 
 ## Evaluation
 
-- [Evaluation Metrics](metrics.md) — PSNR, SSIM, LPIPS, Sharpness
-- [Performance Results](results.md) — Benchmarks and comparisons
+- [Evaluation Metrics](metrics) — PSNR, SSIM, LPIPS, Sharpness
+- [Performance Results](results) — Benchmarks and comparisons
 
 ## Reference
 
-- [Model Files](available_models.md) — Checkpoint descriptions
+- [Model Files](available_models) — Checkpoint descriptions

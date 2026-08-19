@@ -69,8 +69,8 @@ Total: **5.997M** parameters across all layers.
 
 ## Navigation
 
-- [Home](Home.md)
-- [Architecture Overview](overview.md)
-- [DenseBlock](dense_block.md)
-- [RRDB](rrdb.md)
-- [PixelShuffleUpsample](pixel_shuffle_upsample.md)
+- [Home](Home)
+- [Architecture Overview](overview)
+- [DenseBlock](dense_block)
+- [RRDB](rrdb)
+- [PixelShuffleUpsample](pixel_shuffle_upsample)

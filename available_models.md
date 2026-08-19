@@ -48,6 +48,6 @@ net.eval()
 
 ## Navigation
 
-- [Home](Home.md)
-- [Model Loading](loading_models.md)
-- [Development Setup](environment_setup.md)
+- [Home](Home)
+- [Model Loading](loading_models)
+- [Development Setup](environment_setup)

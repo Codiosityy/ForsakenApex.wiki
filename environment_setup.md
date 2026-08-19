@@ -34,7 +34,7 @@ pip install -r requirements.txt
 python run.py <input-dir> <output-dir>
 ```
 
-See [Inference Guide](loading_models.md) for details.
+See [Inference Guide](loading_models) for details.
 
 ## Development Workflow
 
@@ -53,7 +53,7 @@ Training is done in the Jupyter notebook `Untitled1(3).ipynb`. Checkpoints are s
 
 ### Evaluation
 
-After training, evaluate using the metrics defined in [Evaluation Metrics](metrics.md):
+After training, evaluate using the metrics defined in [Evaluation Metrics](metrics):
 - PSNR, SSIM, LPIPS, Sharpness
 
 ### Deployment
@@ -62,7 +62,7 @@ The final checkpoint `restoration_best.pt` is ready for inference with no intern
 
 ## Navigation
 
-- [Home](Home.md)
-- [Quick Start Guide](quickstart.md)
-- [Training Configuration](configuration.md)
-- [Model Files](available_models.md)
+- [Home](Home)
+- [Quick Start Guide](quickstart)
+- [Training Configuration](configuration)
+- [Model Files](available_models)

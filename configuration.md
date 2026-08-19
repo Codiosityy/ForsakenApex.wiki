@@ -53,7 +53,7 @@ np.random.seed(42)
 
 ## Navigation
 
-- [Home](Home.md)
-- [Data Handling](data_handling.md)
-- [Evaluation Metrics](metrics.md)
-- [Development Setup](environment_setup.md)
+- [Home](Home)
+- [Data Handling](data_handling)
+- [Evaluation Metrics](metrics)
+- [Development Setup](environment_setup)

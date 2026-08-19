@@ -46,6 +46,6 @@ Exp 2b traded -0.13 dB PSNR for +2.87 points of sharpness, with improved LPIPS (
 
 ## Navigation
 
-- [Home](Home.md)
-- [Evaluation Metrics](metrics.md)
-- [Architecture Overview](overview.md)
+- [Home](Home)
+- [Evaluation Metrics](metrics)
+- [Architecture Overview](overview)

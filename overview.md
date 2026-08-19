@@ -20,10 +20,10 @@ flowchart LR
 
 | Module | Purpose | Parameters |
 |---|---|---|
-| [DenseBlock](dense_block.md) | Dense feature extraction with 5 conv layers | ~147K per block |
-| [RRDB](rrdb.md) | 3 DenseBlocks with outer residual scaling | ~441K per block |
-| [PixelShuffleUpsample](pixel_shuffle_upsample.md) | 2x spatial upsampling via sub-pixel convolution | ~52K |
-| [RestorationNet](restoration_net.md) | Full network combining all components | 5.997M total |
+| [DenseBlock](dense_block) | Dense feature extraction with 5 conv layers | ~147K per block |
+| [RRDB](rrdb) | 3 DenseBlocks with outer residual scaling | ~441K per block |
+| [PixelShuffleUpsample](pixel_shuffle_upsample) | 2x spatial upsampling via sub-pixel convolution | ~52K |
+| [RestorationNet](restoration_net) | Full network combining all components | 5.997M total |
 
 ## Design Principles
 
@@ -37,8 +37,8 @@ flowchart LR
 
 ## Navigation
 
-- [Home](Home.md)
-- [RestorationNet Model](restoration_net.md)
-- [DenseBlock Module](dense_block.md)
-- [RRDB Module](rrdb.md)
-- [PixelShuffleUpsample](pixel_shuffle_upsample.md)
+- [Home](Home)
+- [RestorationNet Model](restoration_net)
+- [DenseBlock Module](dense_block)
+- [RRDB Module](rrdb)
+- [PixelShuffleUpsample](pixel_shuffle_upsample)

@@ -1,6 +1,6 @@
 ﻿# RRDB (Residual in Residual Dense Block)
 
-The RRDB stacks 3 [DenseBlock](dense_block.md) modules with an outer residual connection. This "residual in residual" design enables very deep networks while maintaining training stability.
+The RRDB stacks 3 [DenseBlock](dense_block) modules with an outer residual connection. This "residual in residual" design enables very deep networks while maintaining training stability.
 
 ## RRDB Structure
 
@@ -51,7 +51,7 @@ Without the 0.2 scaling, the gradients from the residual connection would domina
 
 ## Navigation
 
-- [Home](Home.md)
-- [Architecture Overview](overview.md)
-- [DenseBlock Module](dense_block.md)
-- [RestorationNet](restoration_net.md)
+- [Home](Home)
+- [Architecture Overview](overview)
+- [DenseBlock Module](dense_block)
+- [RestorationNet](restoration_net)

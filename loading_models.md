@@ -51,7 +51,7 @@ net.load_state_dict(ckpt["model"])
 net.eval()
 ```
 
-See [Model Loading](loading_models.md) for details.
+See [Model Loading](loading_models) for details.
 
 ## Requirements
 
@@ -61,7 +61,7 @@ See [Model Loading](loading_models.md) for details.
 
 ## Navigation
 
-- [Home](Home.md)
-- [Model Loading](loading_models.md)
-- [Architecture Overview](overview.md)
-- [Development Setup](environment_setup.md)
+- [Home](Home)
+- [Model Loading](loading_models)
+- [Architecture Overview](overview)
+- [Development Setup](environment_setup)

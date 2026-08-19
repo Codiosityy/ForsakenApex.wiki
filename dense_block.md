@@ -1,6 +1,6 @@
 ﻿# DenseBlock Module
 
-The DenseBlock is the fundamental building block of the [RRDB](rrdb.md). It uses dense connectivity — each convolution layer receives the concatenation of all previous layers' outputs, promoting feature reuse and improving gradient flow.
+The DenseBlock is the fundamental building block of the [RRDB](rrdb). It uses dense connectivity — each convolution layer receives the concatenation of all previous layers' outputs, promoting feature reuse and improving gradient flow.
 
 ## Dense Connectivity Diagram
 
@@ -55,7 +55,7 @@ The output is `x + 0.2 × x5`. The 0.2 scaling factor prevents the residual sign
 
 ## Navigation
 
-- [Home](Home.md)
-- [Architecture Overview](overview.md)
-- [RRDB Module](rrdb.md)
-- [RestorationNet](restoration_net.md)
+- [Home](Home)
+- [Architecture Overview](overview)
+- [RRDB Module](rrdb)
+- [RestorationNet](restoration_net)
